@@ -369,4 +369,35 @@ t.style.width=Math.min(100,Math.max(25,d.p+(e.clientX-d.x)/d.full*100)).toFixed(
 h.onpointerup=h.onpointercancel=()=>{if(!d)return;d=null;$('back').hidden=false;keep()};
 })();
 </script>
+<div id="ai-box" style="position:fixed;right:16px;bottom:16px;width:320px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:9999;font-family:sans-serif">
+  <div style="font-weight:600;margin-bottom:8px">Trợ lý AI</div>
+  <div id="ai-out" style="max-height:180px;overflow:auto;font-size:13px;margin-bottom:8px;white-space:pre-wrap"></div>
+  <textarea id="ai-in" rows="2" placeholder="Nhập yêu cầu..." style="width:100%;box-sizing:border-box;padding:6px;border:1px solid #ccc;border-radius:8px"></textarea>
+  <button id="ai-btn" onclick="askAI()" style="margin-top:6px;width:100%;padding:8px;border:0;border-radius:8px;background:#111;color:#fff;cursor:pointer">Gửi AI</button>
+</div>
+<script>
+async function askAI() {
+  const input = document.getElementById('ai-in');
+  const out = document.getElementById('ai-out');
+  const btn = document.getElementById('ai-btn');
+  const prompt = input.value.trim();
+  if (!prompt) return;
+
+  btn.disabled = true;
+  out.textContent = 'Đang xử lý...';
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, images: [] })
+    });
+    const data = await res.json();
+    out.textContent = data.text || data.error || 'Không có phản hồi';
+  } catch (e) {
+    out.textContent = 'Lỗi kết nối: ' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
 </body></html>
